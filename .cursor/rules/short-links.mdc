@@ -1,0 +1,42 @@
+---
+description: Project context for Short Links (Django + DRF) test assignment
+alwaysApply: true
+---
+
+# Project: Short Links (clck.ru-like)
+
+## Goal
+Build a URL shortener with Django 6 + DRF. Must support:
+- create single short link
+- redirect by code + click stats
+- Excel batch import/export + QR (later)
+- Django admin for management
+
+## Current decisions
+- Python 3.12, Poetry
+- For now: no Celery/Redis; long jobs later via management command + optional worker container
+- Use UUID as primary identifier for entities
+
+## Key entities (to implement)
+- ShortLink: id(UUID), code(unique), target_url, payload(JSON), template(FK nullable), created_at, is_active
+- LinkTemplate: id(UUID), name(unique), pattern, created_at
+- ClickEvent (or counter): short_link FK, created_at, optional ip/user_agent
+
+## Code generation rules
+- Default: random base62-ish string length 6-10
+- Template pattern placeholders:
+  - {uuid}
+  - {rand:N}
+  - {key} from payload
+- Ensure uniqueness (retry + DB unique constraint)
+
+## API endpoints (target)
+- POST /api/links/  (target_url + optional template + payload)
+- GET  /api/links/
+- GET  /api/links/{id}/stats/
+- GET  /r/{code} -> 302 redirect + record click
+
+## Style
+- Type hints where reasonable
+- Keep functions small, add docstrings/comments for non-obvious parts
+- Prefer explicit, readable code over cleverness
