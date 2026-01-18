@@ -1,0 +1,33 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: short_links
+      POSTGRES_USER: short_links
+      POSTGRES_PASSWORD: short_links
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  web:
+    build: .
+    command: python manage.py runserver 0.0.0.0:8000
+    env_file: [.env]
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/app
+      - media:/app/media
+    depends_on: [db]
+
+  worker:
+    build: .
+    command: python manage.py process_batches
+    env_file: [.env]
+    volumes:
+      - .:/app
+      - media:/app/media
+    depends_on: [db]
+
+volumes:
+  media:
+  pgdata:
